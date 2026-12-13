@@ -4,129 +4,522 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10131b">
 <title>AçıkKaynak Türkçe</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
 margin:0;
+padding:20px;
 background:#10131b;
 color:#f1f3f9;
 font-family:Arial,sans-serif;
-padding:24px;
 }
-main{max-width:600px;margin:40px auto}
-h1{color:#8ca8ff}
+
+main{
+max-width:650px;
+margin:25px auto;
+}
+
+h1{color:#8ca8ff;font-size:30px}
 p{color:#aeb6c8}
-form{display:flex;gap:8px;margin:24px 0}
-input{
+
+.card{
+background:#202635;
+padding:18px;
+border-radius:16px;
+margin:16px 0;
+border:1px solid #30394c;
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:12px;
+}
+
+.stat{
+background:#202635;
+padding:16px;
+border-radius:14px;
+}
+
+.number{
+font-size:27px;
+font-weight:bold;
+color:#8ca8ff;
+}
+
+label{
+display:block;
+margin:12px 0 7px;
+color:#aeb6c8;
+}
+
+input,select{
+width:100%;
 min-width:0;
-flex:1;
-padding:14px;
+padding:13px;
 border-radius:10px;
 border:1px solid #41495c;
 background:#202635;
 color:white;
 font-size:16px;
 }
+
 button{
-padding:12px 16px;
+padding:12px 15px;
 border:0;
 border-radius:10px;
 background:#7797ff;
 color:#10131b;
 font-weight:bold;
+font-size:14px;
+cursor:pointer;
 }
-ul{list-style:none;padding:0}
-li{
+
+button:active{opacity:.75}
+
+.secondary{
+background:#354056;
+color:white;
+}
+
+.delete{
+background:#49303a;
+color:white;
+}
+
+.edit{
+background:#354b70;
+color:white;
+}
+
+form{
+display:grid;
+gap:10px;
+}
+
+.progress{
+height:12px;
+background:#30394c;
+border-radius:20px;
+overflow:hidden;
+margin-top:12px;
+}
+
+.bar{
+height:100%;
+width:0%;
+background:#8ca8ff;
+transition:width .3s;
+}
+
+.filters{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+margin:15px 0;
+}
+
+.filters button{
+flex:1;
+min-width:80px;
+}
+
+.task{
 display:flex;
 align-items:center;
-gap:12px;
-padding:14px;
+gap:10px;
+padding:13px;
 margin:10px 0;
 background:#202635;
-border-radius:10px;
+border-radius:12px;
+border:1px solid #30394c;
 }
-li span{flex:1;overflow-wrap:anywhere}
-.done{text-decoration:line-through;color:#8992a5}
-.delete{background:#49303a;color:#fff}
-footer{margin-top:32px;color:#8992a5;font-size:13px}
+
+.task input[type=checkbox]{
+width:21px;
+height:21px;
+flex-shrink:0;
+}
+
+.task-info{
+flex:1;
+min-width:0;
+}
+
+.task-name{
+overflow-wrap:anywhere;
+font-weight:bold;
+}
+
+.task-category{
+font-size:12px;
+color:#aeb6c8;
+margin-top:5px;
+}
+
+.done{
+text-decoration:line-through;
+color:#8992a5;
+}
+
+.task-actions{
+display:flex;
+gap:5px;
+}
+
+.task-actions button{
+padding:9px;
+}
+
+.empty{
+text-align:center;
+color:#8992a5;
+padding:25px;
+}
+
+footer{
+text-align:center;
+color:#8992a5;
+font-size:12px;
+margin-top:30px;
+}
+
+#backupFile{display:none}
+
+@media(max-width:420px){
+body{padding:14px}
+.task{gap:7px}
+.task-actions{flex-direction:column}
+.task-actions button{padding:8px}
+}
 </style>
 </head>
+
 <body>
 <main>
-<h1>AçıkKaynak Türkçe</h1>
-<p>Günlük görevlerini kolayca düzenle.</p>
+
+<h1>✦ AçıkKaynak Türkçe</h1>
+<p>Kendi gününü yönet. Hedeflerine adım adım ulaş.</p>
+
+<section class="stats">
+<div class="stat">
+<div class="number" id="total">0</div>
+<div>Toplam görev</div>
+</div>
+
+<div class="stat">
+<div class="number" id="completed">0</div>
+<div>Tamamlanan</div>
+</div>
+</section>
+
+<div class="card">
+<strong>Günlük ilerleme</strong>
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+<p id="progressText">Henüz görev eklenmedi.</p>
+</div>
+
+<div class="card">
+<h3 id="formTitle">Yeni görev oluştur</h3>
 
 <form id="form">
-<input id="task" placeholder="Yeni görev yaz..." required>
-<button type="submit">Ekle</button>
-</form>
+<input id="taskInput"
+placeholder="Görevini yaz..."
+maxlength="150"
+required>
 
-<ul id="tasks"></ul>
+<select id="category">
+<option value="Kişisel">Kişisel</option>
+<option value="Okul">Okul</option>
+<option value="İş">İş</option>
+<option value="Diğer">Diğer</option>
+</select>
+
+<button id="submitButton" type="submit">
++ Görev ekle
+</button>
+
+<button type="button"
+class="secondary"
+id="cancelEdit"
+style="display:none">
+Düzenlemeyi iptal et
+</button>
+</form>
+</div>
+
+<h3>Görevlerim</h3>
+
+<div class="filters">
+<button class="secondary" data-filter="all">Tümü</button>
+<button class="secondary" data-filter="active">Bekleyen</button>
+<button class="secondary" data-filter="done">Bitenler</button>
+</div>
+
+<div id="taskList"></div>
+
+<div class="card">
+<h3>Veri güvenliği</h3>
+<p>Görevlerinin yedeğini alabilir veya daha önce aldığın yedeği geri yükleyebilirsin.</p>
+
+<button id="exportButton">Yedeği indir</button>
+
+<button class="secondary" id="importButton">
+Yedek yükle
+</button>
+
+<input type="file" id="backupFile" accept=".json,application/json">
+
+</div>
 
 <footer>
-Ücretsiz ve açık kaynaklı kişisel görev uygulaması.
+AçıkKaynak Türkçe v0.2<br>
+Ücretsiz ve açık kaynaklı kişisel verimlilik uygulaması.
 </footer>
+
 </main>
 
 <script>
-const form=document.getElementById('form');
-const input=document.getElementById('task');
-const list=document.getElementById('tasks');
+const STORAGE_KEY="acikkaynak_turkce_v2";
 
-let tasks=JSON.parse(localStorage.getItem('tasks')||'[]');
+let tasks=[];
+let filter="all";
+let editingId=null;
 
-function save(){
-localStorage.setItem('tasks',JSON.stringify(tasks));
+const form=document.getElementById("form");
+const taskInput=document.getElementById("taskInput");
+const category=document.getElementById("category");
+const taskList=document.getElementById("taskList");
+
+function loadTasks(){
+try{
+const saved=localStorage.getItem(STORAGE_KEY);
+tasks=saved?JSON.parse(saved):[];
+
+if(!Array.isArray(tasks))tasks=[];
+}catch(e){
+tasks=[];
+}
+}
+
+function saveTasks(){
+try{
+localStorage.setItem(STORAGE_KEY,JSON.stringify(tasks));
 render();
+}catch(e){
+alert("Kayıt yapılamadı. Cihazında depolama alanını kontrol et.");
+}
 }
 
 function render(){
-list.innerHTML='';
 
-tasks.forEach((task,i)=>{
-const li=document.createElement('li');
+const total=tasks.length;
+const completed=tasks.filter(t=>t.done).length;
 
-const check=document.createElement('input');
-check.type='checkbox';
+document.getElementById("total").textContent=total;
+document.getElementById("completed").textContent=completed;
+
+const percent=total?Math.round(completed/total*100):0;
+
+document.getElementById("bar").style.width=percent+"%";
+
+document.getElementById("progressText").textContent=
+total?percent+"% tamamlandı":"Henüz görev eklenmedi.";
+
+taskList.innerHTML="";
+
+let visible=tasks.filter(t=>{
+if(filter==="active")return !t.done;
+if(filter==="done")return t.done;
+return true;
+});
+
+if(visible.length===0){
+taskList.innerHTML=
+'<div class="empty">Burada henüz görev yok.</div>';
+return;
+}
+
+visible.forEach(task=>{
+
+const item=document.createElement("div");
+item.className="task";
+
+const check=document.createElement("input");
+check.type="checkbox";
 check.checked=task.done;
 
-check.addEventListener('change',()=>{
-tasks[i].done=check.checked;
-save();
+check.addEventListener("change",()=>{
+task.done=check.checked;
+saveTasks();
 });
 
-const span=document.createElement('span');
-span.textContent=task.text;
+const info=document.createElement("div");
+info.className="task-info";
 
-if(task.done)span.className='done';
+const name=document.createElement("div");
+name.className="task-name"+(task.done?" done":"");
+name.textContent=task.text;
 
-const del=document.createElement('button');
-del.textContent='Sil';
-del.className='delete';
+const cat=document.createElement("div");
+cat.className="task-category";
+cat.textContent=task.category;
 
-del.addEventListener('click',()=>{
-tasks.splice(i,1);
-save();
+info.append(name,cat);
+
+const actions=document.createElement("div");
+actions.className="task-actions";
+
+const edit=document.createElement("button");
+edit.className="edit";
+edit.textContent="Düzenle";
+
+edit.addEventListener("click",()=>{
+editingId=task.id;
+taskInput.value=task.text;
+category.value=task.category;
+document.getElementById("formTitle").textContent="Görevi düzenle";
+document.getElementById("submitButton").textContent="Değişiklikleri kaydet";
+document.getElementById("cancelEdit").style.display="block";
+taskInput.focus();
+window.scrollTo({top:0,behavior:"smooth"});
 });
 
-li.append(check,span,del);
-list.append(li);
+const del=document.createElement("button");
+del.className="delete";
+del.textContent="Sil";
+
+del.addEventListener("click",()=>{
+if(confirm("Bu görevi silmek istiyor musun?")){
+tasks=tasks.filter(t=>t.id!==task.id);
+if(editingId===task.id)cancelEdit();
+saveTasks();
+}
+});
+
+actions.append(edit,del);
+item.append(check,info,actions);
+taskList.append(item);
+
 });
 }
 
-form.addEventListener('submit',e=>{
+function cancelEdit(){
+editingId=null;
+form.reset();
+document.getElementById("formTitle").textContent="Yeni görev oluştur";
+document.getElementById("submitButton").textContent="+ Görev ekle";
+document.getElementById("cancelEdit").style.display="none";
+}
+
+form.addEventListener("submit",e=>{
 e.preventDefault();
 
-const text=input.value.trim();
+const text=taskInput.value.trim();
 if(!text)return;
 
-tasks.push({text,done:false});
-input.value='';
-save();
+if(editingId!==null){
+const task=tasks.find(t=>t.id===editingId);
+if(task){
+task.text=text;
+task.category=category.value;
+}
+}else{
+tasks.push({
+id:Date.now().toString()+"_"+Math.random().toString(36).slice(2),
+text:text,
+category:category.value,
+done:false,
+created:new Date().toISOString()
+});
+}
+
+cancelEdit();
+saveTasks();
 });
 
+document.getElementById("cancelEdit")
+.addEventListener("click",cancelEdit);
+
+document.querySelectorAll("[data-filter]").forEach(button=>{
+button.addEventListener("click",()=>{
+filter=button.dataset.filter;
+render();
+});
+});
+
+document.getElementById("exportButton")
+.addEventListener("click",()=>{
+
+const data=JSON.stringify({
+app:"AçıkKaynak Türkçe",
+version:2,
+tasks:tasks
+},null,2);
+
+const blob=new Blob([data],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+
+const a=document.createElement("a");
+a.href=url;
+a.download="acikkaynak-yedek.json";
+a.click();
+
+URL.revokeObjectURL(url);
+});
+
+document.getElementById("importButton")
+.addEventListener("click",()=>{
+document.getElementById("backupFile").click();
+});
+
+document.getElementById("backupFile")
+.addEventListener("change",async e=>{
+
+const file=e.target.files[0];
+if(!file)return;
+
+try{
+const data=JSON.parse(await file.text());
+
+if(!Array.isArray(data.tasks))throw new Error("Geçersiz yedek");
+
+const valid=data.tasks.every(t=>
+typeof t.text==="string" &&
+typeof t.done==="boolean" &&
+typeof t.category==="string"
+);
+
+if(!valid)throw new Error("Geçersiz görev verisi");
+
+if(confirm("Mevcut görevlerin yerine yedek dosyasındaki görevler yüklensin mi?")){
+tasks=data.tasks.map(t=>({
+id:String(t.id||Date.now()+Math.random()),
+text:t.text,
+category:t.category,
+done:t.done,
+created:t.created||new Date().toISOString()
+}));
+saveTasks();
+alert("Yedeğin yüklendi!");
+}
+}catch(err){
+alert("Yedek dosyası okunamadı veya geçersiz.");
+}
+
+e.target.value="";
+});
+
+loadTasks();
 render();
 </script>
+
 </body>
 </html>
